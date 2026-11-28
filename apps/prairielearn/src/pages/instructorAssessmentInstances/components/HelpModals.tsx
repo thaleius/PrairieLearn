@@ -25,6 +25,10 @@ function RolesBody() {
         themselves. They can no longer access the course but their work done within the course has
         been retained.
       </li>
+      <li>
+        <strong>Anonymous</strong> is a participant who accessed the assessment via the anonymous
+        participation link without logging in. Their responses are excluded from the gradebook.
+      </li>
     </ul>
   );
 }

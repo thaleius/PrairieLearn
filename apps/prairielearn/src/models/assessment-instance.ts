@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { execute, loadSqlEquiv, queryRow, queryScalar } from '@prairielearn/postgres';
+import { execute, loadSqlEquiv, queryOptionalScalar, queryRow, queryScalar } from '@prairielearn/postgres';
+import { IdSchema } from '@prairielearn/zod';
 
 import { type AssessmentInstance, AssessmentInstanceSchema } from '../lib/db-types.js';
 
@@ -60,6 +61,20 @@ export async function selectAssessmentInstanceById(
 
 export async function selectAssessmentHasInstances(assessment_id: string): Promise<boolean> {
   return await queryScalar(sql.select_assessment_has_instances, { assessment_id }, z.boolean());
+}
+
+export async function selectOptionalAssessmentInstanceIdByUser({
+  assessment_id,
+  user_id,
+}: {
+  assessment_id: string;
+  user_id: string;
+}): Promise<string | null> {
+  return await queryOptionalScalar(
+    sql.select_optional_assessment_instance_id_by_user,
+    { assessment_id, user_id },
+    IdSchema,
+  );
 }
 
 export async function insertGroupAssessmentInstance({

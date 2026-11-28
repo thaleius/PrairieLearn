@@ -13,6 +13,7 @@ import {
   StaffAssessmentSetSchema,
 } from '../../lib/client/safe-db-types.js';
 import {
+  getAnonymousAssessmentUrl,
   getAssessmentTrpcUrl,
   getPublicAssessmentUrl,
   getStudentAssessmentUrl,
@@ -68,6 +69,10 @@ router.get(
       .href;
     const publicLink = new URL(
       `${getPublicAssessmentUrl(course_instance.id, assessment.id)}/questions`,
+      host,
+    ).href;
+    const anonymousLink = new URL(
+      getAnonymousAssessmentUrl(course_instance.id, assessment.id),
       host,
     ).href;
     const fullInfoAssessmentPath = getAssessmentInfoJsonPath({
@@ -149,6 +154,7 @@ router.get(
               tids={tids}
               studentLink={studentLink}
               publicLink={publicLink}
+              anonymousLink={anonymousLink}
               assessmentSets={assessmentSets}
               assessmentModules={assessmentModules}
               courseInstance={course_instance}

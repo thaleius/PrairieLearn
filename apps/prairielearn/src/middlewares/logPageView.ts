@@ -17,6 +17,10 @@ type PageType =
   | 'studentGradebook'
   | 'studentInstanceQuestion';
 export async function logPageView(pageType: PageType, req: Request, res: Response) {
+  if (res.locals.is_anonymous_assessment || res.locals.authn_user?.is_anonymous) {
+    return;
+  }
+
   const user_id = res.locals.user ? res.locals.user.id : res.locals.authn_user.id;
 
   // Originally, we opted to only record page views for assessments if
@@ -50,7 +54,13 @@ export async function logPageView(pageType: PageType, req: Request, res: Respons
 
 export default function (pageType: PageType) {
   return asyncHandler(async (req, res, next) => {
-    if (req.method !== 'GET' || !res.locals.user || !res.locals.authn_user) {
+    if (
+      req.method !== 'GET' ||
+      !res.locals.user ||
+      !res.locals.authn_user ||
+      res.locals.is_anonymous_assessment ||
+      res.locals.authn_user.is_anonymous
+    ) {
       next();
       return;
     }

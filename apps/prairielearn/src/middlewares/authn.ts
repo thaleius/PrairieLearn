@@ -38,6 +38,13 @@ export default asyncHandler(async (req, res, next) => {
     return;
   }
 
+  if (req.path.startsWith('/pl/a/')) {
+    // Anonymous assessment routes authenticate via session-scoped anonymous users
+    // rather than user logins or dev-mode auto-authentication.
+    next();
+    return;
+  }
+
   // The course agent service reads course data with its own credentials, so these requests have
   // no session. The path matches where server.ts mounts the course data router.
   const courseAgentData = /^\/pl\/course\/(\d+)\/course_agent\/data(?:\/|$)/.exec(req.path);

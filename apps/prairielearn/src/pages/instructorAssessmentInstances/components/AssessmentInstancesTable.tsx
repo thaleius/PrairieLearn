@@ -58,7 +58,7 @@ type ColumnFilter = (props: { header: TanstackTableHeader<AssessmentInstanceRow>
 const columnHelper = createTanstackTableColumnHelper<AssessmentInstanceRow>();
 const DEFAULT_SORT: SortingState = [];
 
-const ROLE_VALUES = ['Staff', 'Student', 'None'] as const;
+const ROLE_VALUES = ['Staff', 'Student', 'None', 'Anonymous'] as const;
 type RoleValue = (typeof ROLE_VALUES)[number];
 const STUDENTS_ONLY_FILTER: MultiSelectFilterValue<RoleValue> = {
   values: ['Student'],
@@ -399,7 +399,12 @@ export function AssessmentInstancesTable({
         columnHelper.accessor((row) => row.role, {
           id: 'role',
           header: () => <HelpHeader label="Role" modalId="roles" onShowHelp={setHelpModal} />,
-          cell: (info) => info.getValue(),
+          cell: (info) =>
+            info.getValue() === 'Anonymous' ? (
+              <span className="badge text-bg-secondary">Anonymous</span>
+            ) : (
+              info.getValue()
+            ),
           meta: { label: 'Role' },
           filterFn: (row, _columnId, filter: MultiSelectFilterValue<RoleValue>) =>
             applyMultiSelectFilter(filter, (values) => values.includes(row.original.role)),

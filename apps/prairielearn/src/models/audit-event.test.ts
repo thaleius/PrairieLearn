@@ -61,6 +61,7 @@ describe('audit-event', () => {
             "email": "student@example.com",
             "id": "1",
             "institution_id": "1",
+            "is_anonymous": false,
             "lti_context_id": null,
             "lti_course_instance_id": null,
             "lti_user_id": null,

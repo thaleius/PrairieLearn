@@ -466,6 +466,13 @@ export const AssessmentJsonSchema = z
       .describe('Whether students are allowed to upload personal notes for this assessment.')
       .optional()
       .default(true),
+    allowAnonymous: z
+      .boolean()
+      .describe(
+        'Whether unauthenticated users can participate in and submit this assessment anonymously via a public link.',
+      )
+      .optional()
+      .default(false),
     autoClose: z
       .boolean()
       .describe('Whether to automatically close the assessment after a period of inactivity.')

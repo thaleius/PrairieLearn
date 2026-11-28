@@ -112,6 +112,8 @@ WITH
     FROM
       user_ids
       JOIN users AS u ON (u.id = user_ids.user_id)
+    WHERE
+      NOT u.is_anonymous
   ),
   -- Pre-compute team member UIDs to avoid a correlated subquery in user_scores
   team_member_uids AS (

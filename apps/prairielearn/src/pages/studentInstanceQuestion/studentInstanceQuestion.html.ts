@@ -57,7 +57,7 @@ export function StudentInstanceQuestion({
     resLocals,
     pageTitle: '',
     navContext: {
-      type: 'student',
+      type: resLocals.is_anonymous_assessment ? 'anonymous' : 'student',
       page: 'assessment_instance',
     },
     options: {
@@ -241,6 +241,8 @@ export function StudentInstanceQuestion({
             authz_result: resLocals.authz_result,
             csrfToken: resLocals.__csrf_token,
             allowGradeLeftMs: renderState?.allowGradeLeftMs ?? 0,
+            allowIssueReporting: !resLocals.is_anonymous_assessment,
+            urlPrefix: resLocals.urlPrefix,
           })}
           ${QuestionNavSideGroup({
             urlPrefix: resLocals.urlPrefix,
@@ -262,6 +264,7 @@ export function StudentInstanceQuestion({
                   fileList: resLocals.file_list,
                   context: 'question',
                   courseInstanceId: resLocals.course_instance.id,
+                  urlPrefix: resLocals.urlPrefix,
                   assessment_instance: resLocals.assessment_instance,
                   authz_result: resLocals.authz_result,
                   variantId: renderState?.variant.id,

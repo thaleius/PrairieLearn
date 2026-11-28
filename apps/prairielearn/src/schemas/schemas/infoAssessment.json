@@ -79,6 +79,11 @@
       "type": "boolean",
       "description": "Whether students are allowed to upload personal notes for this assessment."
     },
+    "allowAnonymous": {
+      "default": false,
+      "type": "boolean",
+      "description": "Whether unauthenticated users can participate in and submit this assessment anonymously via a public link."
+    },
     "autoClose": {
       "default": true,
       "type": "boolean",

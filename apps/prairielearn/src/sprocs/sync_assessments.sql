@@ -175,6 +175,7 @@ BEGIN
             require_honor_code = (valid_assessment.data->>'require_honor_code')::boolean,
             honor_code = valid_assessment.data->>'honor_code',
             allow_personal_notes = (valid_assessment.data->>'allow_personal_notes')::boolean,
+            allow_anonymous = (valid_assessment.data->>'allow_anonymous')::boolean,
             show_question_titles = (valid_assessment.data->>'show_question_titles')::boolean,
             team_work = (valid_assessment.data->>'team_work')::boolean,
             advance_score_perc = (valid_assessment.data->>'advance_score_perc')::double precision,

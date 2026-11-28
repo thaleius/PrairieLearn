@@ -139,6 +139,13 @@ export function getPublicAssessmentUrl(courseInstanceId: string, assessmentId: s
   return `/pl/public/course_instance/${courseInstanceId}/assessment/${assessmentId}`;
 }
 
+export function getAnonymousAssessmentUrl(
+  courseInstanceId: string,
+  assessmentId: string,
+): string {
+  return `/pl/a/course_instance/${courseInstanceId}/assessment/${assessmentId}`;
+}
+
 export function getPrintFormUrl({
   courseInstanceId,
   assessmentId,
@@ -163,17 +170,20 @@ export function getAssessmentInstanceUrl({
 
 export function getInstanceQuestionUrl({
   courseInstanceId,
+  urlPrefix,
   instanceQuestionId,
   variantId,
 }: {
-  courseInstanceId: string;
+  courseInstanceId?: string;
+  urlPrefix?: string;
   instanceQuestionId: string;
   variantId?: string | null;
 }) {
   const searchParams = variantId ? `?variant_id=${encodeURIComponent(variantId)}` : '';
+  const prefix = urlPrefix ?? `/pl/course_instance/${courseInstanceId}`;
   // TODO: Some questions are relying on relative URLs for certain functionality.
   // We should drop the slash between `instanceQuestionId` and `searchParams` when it is safe to do so.
-  return `/pl/course_instance/${courseInstanceId}/instance_question/${instanceQuestionId}/${searchParams}`;
+  return `${prefix}/instance_question/${instanceQuestionId}/${searchParams}`;
 }
 
 export function getStudentEnrollmentUrl(courseInstanceId: string, enrollmentId: string): string {

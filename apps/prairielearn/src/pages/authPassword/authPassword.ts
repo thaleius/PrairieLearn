@@ -19,7 +19,11 @@ router.get('/', function (req, res) {
 });
 
 router.post('/', function (req, res) {
-  const redirectUrl = req.cookies.pl2_pw_original_url ?? '/';
+  const rawRedirectUrl = req.cookies.pl2_pw_original_url ?? '/';
+  const redirectUrl =
+    res.locals.is_anonymous_assessment && !rawRedirectUrl.startsWith('/pl/a/')
+      ? '/'
+      : rawRedirectUrl;
   const maxAge = 1000 * 60 * 60 * 12; // 12 hours
 
   const pwCookie = generateSignedToken({ password: req.body.password, maxAge }, config.secretKey);

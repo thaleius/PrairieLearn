@@ -111,12 +111,20 @@ export function StudentAssessmentInstance({
   const userGroupRoles = groupInfo
     ? getRoleNamesForUser(groupInfo, resLocals.authz_data.user).join(', ')
     : null;
+  const isAnonymous = Boolean(resLocals.is_anonymous_assessment);
   const showExamFooterContent =
     resLocals.assessment.type === 'Exam' &&
     resLocals.assessment_instance.open &&
     resLocals.authz_result.active;
+  const showAnonymousHomeworkFooterContent =
+    isAnonymous &&
+    resLocals.assessment.type === 'Homework' &&
+    resLocals.assessment_instance.open &&
+    resLocals.authz_result.active &&
+    resLocals.authz_result.authorized_edit;
   const showUnauthorizedEditWarning = !resLocals.authz_result.authorized_edit;
-  const showCardFooter = showExamFooterContent || showUnauthorizedEditWarning;
+  const showCardFooter =
+    showExamFooterContent || showAnonymousHomeworkFooterContent || showUnauthorizedEditWarning;
 
   const firstUncrossedLockpointZoneNumber = instance_question_rows
     .filter((row) => row.start_new_zone && row.zone.lockpoint && !row.lockpoint_crossed)
@@ -160,7 +168,7 @@ export function StudentAssessmentInstance({
     resLocals,
     pageTitle: '', // Calculated automatically
     navContext: {
-      type: 'student',
+      type: isAnonymous ? 'anonymous' : 'student',
       page: 'assessment_instance',
     },
     headContent: html`
@@ -184,7 +192,10 @@ export function StudentAssessmentInstance({
     `,
     preContent: html`
       ${
-        resLocals.assessment.type === 'Exam' && resLocals.authz_result.authorized_edit
+        (resLocals.assessment.type === 'Exam' || isAnonymous) &&
+        resLocals.assessment_instance.open &&
+        resLocals.authz_result.active &&
+        resLocals.authz_result.authorized_edit
           ? ConfirmFinishModal({
               instance_question_rows,
               csrfToken: resLocals.__csrf_token,
@@ -260,6 +271,24 @@ export function StudentAssessmentInstance({
         </div>
 
         <div class="card-body">
+          ${
+            isAnonymous
+              ? resLocals.assessment_instance.open && resLocals.authz_result.active
+                ? html`
+                    <div class="alert alert-info" role="status">
+                      You are participating anonymously. When you are done answering the questions,
+                      click <strong>${resLocals.assessment.type === 'Exam' ? 'Finish assessment' : 'Finish and submit'}</strong> below to submit your response.
+                    </div>
+                  `
+                : !resLocals.assessment_instance.open
+                  ? html`
+                      <div class="alert alert-success" role="status" data-testid="anonymous-submitted-alert">
+                        Your anonymous response has been submitted. Thank you for participating.
+                      </div>
+                    `
+                  : ''
+              : ''
+          }
           ${RealTimeGradingInformationAlert({
             instance_question_rows,
             assessment_instance: resLocals.assessment_instance,
@@ -383,6 +412,7 @@ export function StudentAssessmentInstance({
             ${QuestionTableBody({
               rows: instance_question_rows,
               courseInstanceId: resLocals.course_instance.id,
+              urlPrefix: resLocals.urlPrefix,
               displayTimezone: resLocals.course_instance.display_timezone,
               assessmentType: resLocals.assessment.type,
               showQuestionTitles: !!resLocals.assessment.show_question_titles,
@@ -415,7 +445,28 @@ export function StudentAssessmentInstance({
                           hasPassword: resLocals.authz_result.password != null,
                           showClosedAssessment: resLocals.authz_result.show_closed_assessment,
                           csrfToken: resLocals.__csrf_token,
+                          isAnonymous,
                         })
+                      : ''
+                  }
+                  ${
+                    showAnonymousHomeworkFooterContent
+                      ? html`
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="text-muted small">
+                              When you have finished answering all questions, submit your response to
+                              close it.
+                            </span>
+                            <button
+                              type="button"
+                              class="btn btn-primary"
+                              data-bs-toggle="modal"
+                              data-bs-target="#confirmFinishModal"
+                            >
+                              Finish and submit
+                            </button>
+                          </div>
+                        `
                       : ''
                   }
                   ${
@@ -441,6 +492,7 @@ export function StudentAssessmentInstance({
               fileList: resLocals.file_list,
               context: 'assessment',
               courseInstanceId: resLocals.course_instance.id,
+              urlPrefix: resLocals.urlPrefix,
               assessment_instance: resLocals.assessment_instance,
               csrfToken: resLocals.__csrf_token,
               authz_result: resLocals.authz_result,

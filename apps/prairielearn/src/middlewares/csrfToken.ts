@@ -13,10 +13,14 @@ import { config } from '../lib/config.js';
 export default asyncHandler(async (req, res, next) => {
   const baseUrl = req.originalUrl.split('?')[0];
 
+  const csrfUserKey = res.locals.is_anonymous_assessment
+    ? `anon:${req.session.id}`
+    : res.locals.authn_user?.id;
+
   // Standard CSRF token (existing behavior)
   const tokenData = {
     url: baseUrl,
-    authn_user_id: res.locals.authn_user?.id,
+    authn_user_id: csrfUserKey,
   };
 
   res.locals.__csrf_token = generateSignedToken(tokenData, config.secretKey);
@@ -41,7 +45,7 @@ export default asyncHandler(async (req, res, next) => {
       if (
         !checkSignedTokenPrefix(
           csrfToken,
-          { url: baseUrl, authn_user_id: res.locals.authn_user?.id },
+          { url: baseUrl, authn_user_id: csrfUserKey },
           config.secretKey,
         )
       ) {

@@ -2,6 +2,7 @@ columns
     email: character varying(255)
     id: bigint not null default nextval('users_user_id_seq'::regclass)
     institution_id: bigint not null default 1
+    is_anonymous: boolean not null default false
     lti_context_id: text
     lti_course_instance_id: bigint
     lti_user_id: text

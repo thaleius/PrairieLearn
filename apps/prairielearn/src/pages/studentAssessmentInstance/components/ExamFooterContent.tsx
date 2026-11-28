@@ -9,6 +9,7 @@ export function ExamFooterContent({
   hasPassword,
   showClosedAssessment,
   csrfToken,
+  isAnonymous = false,
 }: {
   someQuestionsAllowRealTimeGrading: boolean;
   someQuestionsForbidRealTimeGrading: boolean;
@@ -18,6 +19,7 @@ export function ExamFooterContent({
   hasPassword: boolean;
   showClosedAssessment: boolean;
   csrfToken: string;
+  isAnonymous?: boolean;
 }) {
   if (someQuestionsAllowRealTimeGrading) {
     return html`
@@ -71,6 +73,7 @@ export function ExamFooterContent({
           questions again will never reduce the points you already have.
         </li>
         ${
+          isAnonymous ||
           hasPassword ||
           !showClosedAssessment ||
           // If this is true, this assessment has a mix of real-time-graded and

@@ -5,12 +5,14 @@ import type { InstanceQuestionRow } from '../studentAssessmentInstance.types.js'
 
 export function RowLabel({
   courseInstanceId,
+  urlPrefix,
   row,
   userGroupRoles,
   rowLabelText,
   hasStatusColumn,
 }: {
   courseInstanceId: string;
+  urlPrefix?: string;
   row: InstanceQuestionRow;
   userGroupRoles: string | null;
   rowLabelText: string;
@@ -42,6 +44,7 @@ export function RowLabel({
             <a
               href="${getInstanceQuestionUrl({
                 courseInstanceId,
+                urlPrefix,
                 instanceQuestionId: row.instance_question.id,
               })}"
               >${rowLabelText}</a

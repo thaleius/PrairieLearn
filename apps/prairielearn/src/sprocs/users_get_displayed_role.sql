@@ -5,7 +5,22 @@ CREATE FUNCTION
         OUT displayed_role text
     )
 AS $$
+DECLARE
+    is_anon boolean;
 BEGIN
+    SELECT
+        u.is_anonymous
+    INTO is_anon
+    FROM
+        users AS u
+    WHERE
+        u.id = users_get_displayed_role.user_id;
+
+    IF is_anon THEN
+        displayed_role := 'Anonymous';
+        RETURN;
+    END IF;
+
     IF
         users_is_instructor_in_course_instance(user_id, course_instance_id)
     THEN

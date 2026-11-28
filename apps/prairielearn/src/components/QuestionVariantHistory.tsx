@@ -8,11 +8,13 @@ const MAX_DISPLAYED_VARIANTS = 10;
 
 export function QuestionVariantHistory({
   courseInstanceId,
+  urlPrefix,
   instanceQuestionId,
   previousVariants,
   currentVariantId,
 }: {
   courseInstanceId: string;
+  urlPrefix?: string;
   instanceQuestionId: string;
   previousVariants?: SimpleVariantWithScore[] | null;
   currentVariantId?: string;
@@ -55,6 +57,7 @@ export function QuestionVariantHistory({
           ${hidden ? 'style="display: none"' : ''}
           href="${getInstanceQuestionUrl({
             courseInstanceId,
+            urlPrefix,
             instanceQuestionId,
             variantId: variant.id,
           })}"

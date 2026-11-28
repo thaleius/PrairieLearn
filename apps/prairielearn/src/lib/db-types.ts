@@ -151,7 +151,7 @@ const SprocCheckAssessmentAccessSchema = z.object({
 });
 
 // Result of users_get_displayed_role sproc
-export const SprocUsersGetDisplayedRoleSchema = z.enum(['Staff', 'Student', 'None']);
+export const SprocUsersGetDisplayedRoleSchema = z.enum(['Staff', 'Student', 'None', 'Anonymous']);
 export type SprocUsersGetDisplayedRole = z.infer<typeof SprocUsersGetDisplayedRoleSchema>;
 
 // Result of authz_assessment sproc
@@ -418,6 +418,7 @@ export const AssessmentStateLogSchema = null;
 
 export const AssessmentSchema = z.object({
   advance_score_perc: z.number().nullable(),
+  allow_anonymous: z.boolean(),
   allow_issue_reporting: z.boolean().nullable(),
   allow_personal_notes: z.boolean(),
   assessment_module_id: IdSchema.nullable(),
@@ -1744,6 +1745,7 @@ export const UserSchema = z.object({
   email: z.string().nullable(),
   id: IdSchema,
   institution_id: IdSchema,
+  is_anonymous: z.boolean(),
   lti_context_id: z.string().nullable(),
   lti_course_instance_id: IdSchema.nullable(),
   lti_user_id: z.string().nullable(),

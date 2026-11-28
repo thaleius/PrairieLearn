@@ -86,3 +86,18 @@ VALUES
 ON CONFLICT DO NOTHING
 RETURNING
   *;
+
+-- BLOCK insert_anonymous_user
+INSERT INTO
+  users (
+    uid,
+    name,
+    email,
+    uin,
+    institution_id,
+    is_anonymous
+  )
+VALUES
+  ($uid, $name, NULL, NULL, $institution_id, TRUE)
+RETURNING
+  *;

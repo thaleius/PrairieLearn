@@ -18,7 +18,7 @@ export const AssessmentInstanceRowQuerySchema = z.object({
   enrollment_id: IdSchema.nullable(),
   group: StaffGroupSchema.nullable(),
   assessment_label: z.string(),
-  role: z.enum(['Staff', 'Student', 'None']),
+  role: z.enum(['Staff', 'Student', 'None', 'Anonymous']),
   username: z.string().nullable(),
   uid_list: z.array(z.string()).nullable(),
   user_name_list: z.array(z.string().nullable()).nullable(),

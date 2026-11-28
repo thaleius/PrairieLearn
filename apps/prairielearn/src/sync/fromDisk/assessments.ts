@@ -169,6 +169,12 @@ function getParamsForAssessment(
   const groups =
     assessment.groups ??
     (assessment.groupWork ? convertLegacyGroupsToGroupsConfig(assessment) : null);
+  if (assessment.allowAnonymous && groups != null) {
+    infofile.addError(
+      assessmentInfoFile,
+      '"allowAnonymous" cannot be used with group assessments.',
+    );
+  }
   const allRoleNames = groups?.roles.map((role) => role.name) ?? [];
   const assessmentCanView =
     groups && groups.rolePermissions.canView.length > 0
@@ -421,6 +427,7 @@ function getParamsForAssessment(
     allow_issue_reporting: assessment.allowIssueReporting,
     json_allow_real_time_grading: assessment.allowRealTimeGrading,
     allow_personal_notes: assessment.allowPersonalNotes,
+    allow_anonymous: assessment.allowAnonymous,
     // If requireHonorCode is not set, it's implicitly false for Homework and true for Exams.
     // NOTE: There are various homeworks with requireHonorCode set to true in the database (see #12675 for more details)
     require_honor_code:

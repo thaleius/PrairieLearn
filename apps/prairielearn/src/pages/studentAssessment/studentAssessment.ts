@@ -18,6 +18,7 @@ import {
 import { canUserAssignGroupRoles } from '../../lib/groups.shared.js';
 import { renderMustache } from '../../lib/mustache.js';
 import { typedAsyncHandler } from '../../lib/res-locals.js';
+import { ensureAnonymousSessionUser } from '../../middlewares/authzAnonymousAssessment.js';
 import { getClientFingerprintId } from '../../middlewares/clientFingerprint.js';
 import logPageView from '../../middlewares/logPageView.js';
 import selectAndAuthzAssessment from '../../middlewares/selectAndAuthzAssessment.js';
@@ -26,6 +27,7 @@ import studentAssessmentAccess, {
   checkPasswordOrRedirect,
 } from '../../middlewares/studentAssessmentAccess.js';
 import studentAssessmentRedirect from '../../middlewares/studentAssessmentRedirect.js';
+import { selectOptionalAssessmentInstanceIdByUser } from '../../models/assessment-instance.js';
 
 import { StudentAssessment } from './studentAssessment.html.js';
 
@@ -67,7 +69,13 @@ router.get(
 
     // For homeworks without group work, create the new assessment instance
     // and redirect to it without further student action.
-    if (!res.locals.assessment.team_work && res.locals.assessment.type === 'Homework') {
+    // For anonymous participation, always show the start page on GET so no
+    // database rows are created until the participant explicitly starts.
+    if (
+      !res.locals.is_anonymous_assessment &&
+      !res.locals.assessment.team_work &&
+      res.locals.assessment.type === 'Homework'
+    ) {
       const time_limit_min = null;
       const client_fingerprint_id = await getClientFingerprintId(req, res);
       const assessment_instance_id = await makeAssessmentInstance({
@@ -85,6 +93,7 @@ router.get(
 
     let customHonorCode = '';
     if (
+      !res.locals.is_anonymous_assessment &&
       res.locals.assessment.type === 'Exam' &&
       res.locals.assessment.require_honor_code &&
       res.locals.assessment.honor_code
@@ -148,6 +157,32 @@ router.post(
       // students to create and start a new assessment instance.
       if (!checkPasswordOrRedirect(req, res)) return;
 
+      if (res.locals.is_anonymous_assessment) {
+        const anonymousUser = await ensureAnonymousSessionUser(req, res, res.locals.assessment.id);
+        const existingInstanceId = await selectOptionalAssessmentInstanceIdByUser({
+          assessment_id: res.locals.assessment.id,
+          user_id: anonymousUser.id,
+        });
+        if (existingInstanceId != null) {
+          res.redirect(`${res.locals.urlPrefix}/assessment_instance/${existingInstanceId}`);
+          return;
+        }
+
+        const time_limit_min =
+          res.locals.assessment.type === 'Exam' ? res.locals.authz_result.time_limit_min : null;
+        const assessment_instance_id = await makeAssessmentInstance({
+          assessment: res.locals.assessment,
+          user_id: anonymousUser.id,
+          authn_user_id: anonymousUser.id,
+          mode: res.locals.authz_data.mode,
+          time_limit_min,
+          date: res.locals.req_date,
+          client_fingerprint_id: null,
+        });
+        res.redirect(`${res.locals.urlPrefix}/assessment_instance/${assessment_instance_id}`);
+        return;
+      }
+
       if (res.locals.assessment.team_work) {
         const groupConfig = await getGroupConfig(res.locals.assessment.id);
         const groupId = await getGroupId(res.locals.assessment.id, res.locals.user.id);
@@ -177,6 +212,9 @@ router.post(
       });
       res.redirect(`${res.locals.urlPrefix}/assessment_instance/${assessment_instance_id}`);
     } else if (req.body.__action === 'join_group') {
+      if (res.locals.is_anonymous_assessment) {
+        throw new HttpStatusError(403, 'Group actions are not supported for anonymous participation.');
+      }
       const groupConfig = await getGroupConfig(res.locals.assessment.id);
       if (!groupConfig.student_authz_join) {
         throw new HttpStatusError(403, 'You are not authorized to join a group.');
@@ -197,6 +235,9 @@ router.post(
       });
       res.redirect(req.originalUrl);
     } else if (req.body.__action === 'create_group') {
+      if (res.locals.is_anonymous_assessment) {
+        throw new HttpStatusError(403, 'Group actions are not supported for anonymous participation.');
+      }
       const groupConfig = await getGroupConfig(res.locals.assessment.id);
       if (!groupConfig.student_authz_create) {
         throw new HttpStatusError(403, 'You are not authorized to create a group.');
@@ -217,6 +258,9 @@ router.post(
       });
       res.redirect(req.originalUrl);
     } else if (req.body.__action === 'update_group_roles') {
+      if (res.locals.is_anonymous_assessment) {
+        throw new HttpStatusError(403, 'Group actions are not supported for anonymous participation.');
+      }
       // Check whether the user is currently in a group
       const groupId = await getGroupId(res.locals.assessment.id, res.locals.user.id);
       if (groupId == null) {
@@ -232,6 +276,9 @@ router.post(
       );
       res.redirect(req.originalUrl);
     } else if (req.body.__action === 'leave_group') {
+      if (res.locals.is_anonymous_assessment) {
+        throw new HttpStatusError(403, 'Group actions are not supported for anonymous participation.');
+      }
       const groupConfig = await getGroupConfig(res.locals.assessment.id);
       if (!groupConfig.student_authz_leave) {
         throw new HttpStatusError(403, 'You are not authorized to leave your group.');

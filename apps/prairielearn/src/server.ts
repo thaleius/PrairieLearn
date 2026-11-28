@@ -337,6 +337,18 @@ export async function initExpress(): Promise<Express> {
     '/pl/public/course/:course_id(\\d+)/question/:question_id(\\d+)/externalImageCapture/variant/:variant_id(\\d+)',
     upload.single('file'),
   );
+  app.post(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/instance_question/:instance_question_id(\\d+)',
+    upload.single('file'),
+  );
+  app.post(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/assessment_instance/:assessment_instance_id(\\d+)',
+    upload.single('file'),
+  );
+  app.post(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/instance_question/:instance_question_id(\\d+)/externalImageCapture/variant/:variant_id(\\d+)',
+    upload.single('file'),
+  );
 
   // Collect metrics on workspace proxy sockets. Note that this only tracks
   // outgoing sockets (those going to workspaces). Incoming sockets are tracked
@@ -549,11 +561,12 @@ export async function initExpress(): Promise<Express> {
     await enterpriseOnly(async () => (await import('./ee/webhooks/stripe/index.js')).default),
   );
 
-  // Set and check `res.locals.__csrf_token`. We exclude API routes and the course agent
-  // service's course data requests, which use tokens rather than cookies.
+  // Set and check `res.locals.__csrf_token`. We exclude API routes, the course agent
+  // service's course data requests (which use tokens rather than cookies), and
+  // anonymous routes (which run CSRF middleware after setting anonymous locals).
   app.use(
     excludeRoutes(
-      ['/pl/api/', /^\/pl\/course\/\d+\/course_agent\/data(?:\/|$)/],
+      ['/pl/api/', '/pl/a/', /^\/pl\/course\/\d+\/course_agent\/data(?:\/|$)/],
       (await import('./middlewares/csrfToken.js')).default,
     ),
   );
@@ -2045,6 +2058,161 @@ export async function initExpress(): Promise<Express> {
   app.use(
     '/pl/public/course_instance/:course_instance_id(\\d+)/assessment/:assessment_id(\\d+)/file_download',
     (await import('./pages/publicAssessmentFileDownload/publicAssessmentFileDownload.js')).default,
+  );
+
+  //////////////////////////////////////////////////////////////////////
+  //////////////////////////////////////////////////////////////////////
+  //////////////////////////////////////////////////////////////////////
+  // Anonymous assessment pages ////////////////////////////////////////
+
+  const csrfTokenMiddleware = (await import('./middlewares/csrfToken.js')).default;
+  const authzAnonymous = await import('./middlewares/authzAnonymousAssessment.js');
+
+  app.use('/pl/a/password', [
+    function (req: Request, res: Response, next: NextFunction) {
+      res.locals.is_anonymous_assessment = true;
+      res.locals.navbarType = 'anonymous';
+      next();
+    },
+    csrfTokenMiddleware,
+    (await import('./pages/authPassword/authPassword.js')).default,
+  ]);
+
+  app.use('/pl/a/course_instance/:course_instance_id(\\d+)', [
+    authzAnonymous.authzAnonymousCourseInstance,
+    csrfTokenMiddleware,
+  ]);
+
+  // Element and global course assets for anonymous assessments
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/sharedElements/course/:producing_course_id(\\d+)/cacheableElements/:cachebuster',
+    [
+      authzAnonymous.authzAnonymousCourseInstanceAssets,
+      (await import('./pages/elementFiles/elementFiles.js')).default(),
+    ],
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/cacheableElements/:cachebuster',
+    [
+      authzAnonymous.authzAnonymousCourseInstanceAssets,
+      (await import('./pages/elementFiles/elementFiles.js')).default(),
+    ],
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/cacheableElementExtensions/:cachebuster',
+    [
+      authzAnonymous.authzAnonymousCourseInstanceAssets,
+      (await import('./pages/elementExtensionFiles/elementExtensionFiles.js')).default,
+    ],
+  );
+  app.use('/pl/a/course_instance/:course_instance_id(\\d+)/elements', [
+    authzAnonymous.authzAnonymousCourseInstanceAssets,
+    (await import('./pages/elementFiles/elementFiles.js')).default(),
+  ]);
+  app.use('/pl/a/course_instance/:course_instance_id(\\d+)/clientFilesCourse', [
+    authzAnonymous.authzAnonymousCourseInstanceAssets,
+    (await import('./pages/clientFilesCourse/clientFilesCourse.js')).default,
+  ]);
+  app.use('/pl/a/course_instance/:course_instance_id(\\d+)/clientFilesCourseInstance', [
+    authzAnonymous.authzAnonymousCourseInstanceAssets,
+    (await import('./pages/clientFilesCourseInstance/clientFilesCourseInstance.js')).default,
+  ]);
+
+  // Anonymous assessment entry routes
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/assessment/:assessment_id(\\d+)',
+    authzAnonymous.authzAnonymousAssessment,
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/assessment/:assessment_id(\\d+)/clientFilesCourse',
+    [
+      (await import('./middlewares/selectAndAuthzAssessment.js')).default,
+      (await import('./middlewares/studentAssessmentAccess.js')).default,
+      (await import('./pages/clientFilesCourse/clientFilesCourse.js')).default,
+    ],
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/assessment/:assessment_id(\\d+)/clientFilesCourseInstance',
+    [
+      (await import('./middlewares/selectAndAuthzAssessment.js')).default,
+      (await import('./middlewares/studentAssessmentAccess.js')).default,
+      (await import('./pages/clientFilesCourseInstance/clientFilesCourseInstance.js')).default,
+    ],
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/assessment/:assessment_id(\\d+)/clientFilesAssessment',
+    [
+      (await import('./middlewares/selectAndAuthzAssessment.js')).default,
+      (await import('./middlewares/studentAssessmentAccess.js')).default,
+      (await import('./pages/clientFilesAssessment/clientFilesAssessment.js')).default,
+    ],
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/assessment/:assessment_id(\\d+)',
+    (await import('./pages/studentAssessment/studentAssessment.js')).default,
+  );
+
+  // Anonymous assessment instance routes
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/assessment_instance/:assessment_instance_id(\\d+)',
+    authzAnonymous.authzAnonymousAssessmentInstance,
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/assessment_instance/:assessment_instance_id(\\d+)/file',
+    (await import('./pages/studentAssessmentInstanceFile/studentAssessmentInstanceFile.js'))
+      .default,
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/assessment_instance/:assessment_instance_id(\\d+)/time_remaining',
+    (
+      await import('./pages/studentAssessmentInstanceTimeRemaining/studentAssessmentInstanceTimeRemaining.js')
+    ).default,
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/assessment_instance/:assessment_instance_id(\\d+)',
+    (await import('./pages/studentAssessmentInstance/studentAssessmentInstance.js')).default,
+  );
+
+  // Anonymous instance question routes
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/instance_question/:instance_question_id(\\d+)',
+    [
+      authzAnonymous.authzAnonymousInstanceQuestion,
+      (await import('./middlewares/selectAndAuthzInstanceQuestion.js')).default,
+      (await import('./middlewares/studentAssessmentAccess.js')).default,
+    ],
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/instance_question/:instance_question_id(\\d+)',
+    (await import('./pages/studentInstanceQuestion/studentInstanceQuestion.js')).default,
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/instance_question/:instance_question_id(\\d+)/externalImageCapture/variant/:variant_id(\\d+)',
+    (await import('./pages/externalImageCapture/externalImageCapture.js')).default(),
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/instance_question/:instance_question_id(\\d+)/clientFilesCourse',
+    (await import('./pages/clientFilesCourse/clientFilesCourse.js')).default,
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/instance_question/:instance_question_id(\\d+)/clientFilesQuestion',
+    (await import('./pages/clientFilesQuestion/clientFilesQuestion.js')).default(),
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/instance_question/:instance_question_id(\\d+)/generatedFilesQuestion',
+    (await import('./pages/generatedFilesQuestion/generatedFilesQuestion.js')).default(),
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/instance_question/:instance_question_id(\\d+)/submission/:unsafe_submission_id(\\d+)/file',
+    (await import('./pages/submissionFile/submissionFile.js')).default(),
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/instance_question/:instance_question_id(\\d+)/file',
+    (await import('./pages/legacyQuestionFile/legacyQuestionFile.js')).default,
+  );
+  app.use(
+    '/pl/a/course_instance/:course_instance_id(\\d+)/instance_question/:instance_question_id(\\d+)/text',
+    (await import('./pages/legacyQuestionText/legacyQuestionText.js')).default,
   );
 
   //////////////////////////////////////////////////////////////////////

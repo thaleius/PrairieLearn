@@ -16,6 +16,7 @@ import { RowLabel } from './RowLabel.js';
 export function QuestionTableBody({
   rows,
   courseInstanceId,
+  urlPrefix,
   displayTimezone,
   assessmentType,
   showQuestionTitles,
@@ -32,6 +33,7 @@ export function QuestionTableBody({
 }: {
   rows: InstanceQuestionRow[];
   courseInstanceId: string;
+  urlPrefix?: string;
   displayTimezone: string;
   assessmentType: EnumAssessmentType;
   showQuestionTitles: boolean;
@@ -141,6 +143,7 @@ export function QuestionTableBody({
                 <div class="d-flex align-items-center">
                   ${RowLabel({
                     courseInstanceId,
+                    urlPrefix,
                     row,
                     userGroupRoles,
                     hasStatusColumn: assessmentType === 'Exam',
@@ -166,6 +169,7 @@ export function QuestionTableBody({
                   : HomeworkQuestionCells({
                       row,
                       courseInstanceId,
+                      urlPrefix,
                       hasAutoGradingQuestion,
                       hasManualGradingQuestion,
                     })
@@ -285,11 +289,13 @@ function ExamQuestionCells({
 function HomeworkQuestionCells({
   row,
   courseInstanceId,
+  urlPrefix,
   hasAutoGradingQuestion,
   hasManualGradingQuestion,
 }: {
   row: InstanceQuestionRow;
   courseInstanceId: string;
+  urlPrefix?: string;
   hasAutoGradingQuestion: boolean;
   hasManualGradingQuestion: boolean;
 }) {
@@ -318,6 +324,7 @@ function HomeworkQuestionCells({
               ${QuestionVariantHistory({
                 instanceQuestionId: row.instance_question.id,
                 courseInstanceId,
+                urlPrefix,
                 previousVariants: row.previous_variants,
               })}
             </td>

@@ -137,5 +137,5 @@ export function checkPasswordOrRedirect(req: Request, res: Response): boolean {
 function badPassword(req: Request, res: Response) {
   logger.verbose(`invalid password attempt for ${res.locals.user.uid}`);
   setCookie(res, ['pl_pw_origUrl', 'pl2_pw_original_url'], req.originalUrl);
-  res.redirect('/pl/password');
+  res.redirect(res.locals.is_anonymous_assessment ? '/pl/a/password' : '/pl/password');
 }

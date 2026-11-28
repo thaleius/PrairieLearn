@@ -200,9 +200,7 @@ router.post(
         throw new HttpStatusError(400, 'Unauthorized request.');
       }
       await leaveGroup(res.locals.assessment.id, res.locals.user.id, res.locals.authn_user.id);
-      res.redirect(
-        `/pl/course_instance/${res.locals.course_instance.id}/assessment/${res.locals.assessment.id}`,
-      );
+      res.redirect(`${res.locals.urlPrefix}/assessment/${res.locals.assessment.id}`);
     } else if (req.body.__action === 'update_group_roles') {
       await updateGroupRoles(
         req.body,

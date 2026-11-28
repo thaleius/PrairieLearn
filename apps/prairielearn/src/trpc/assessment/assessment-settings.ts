@@ -344,6 +344,7 @@ const updateAssessment = t.procedure
       tools: z.record(z.string(), z.boolean()).optional(),
       calculatorType: CalculatorTypeSchema.optional(),
       share_source_publicly: z.boolean().optional(),
+      allow_anonymous: z.boolean().optional(),
     }),
   )
   .mutation(async ({ input, ctx }) => {
@@ -354,6 +355,13 @@ const updateAssessment = t.procedure
       throw new TRPCError({
         code: 'BAD_REQUEST',
         message: shortNameValidation.lowercaseMessage,
+      });
+    }
+
+    if (input.allow_anonymous === true && assessment.team_work) {
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'Anonymous participation cannot be enabled for group assessments.',
       });
     }
 
@@ -510,6 +518,11 @@ const updateAssessment = t.procedure
           assessmentInfo.gradeRateMinutes,
           input.grade_rate_minutes ?? undefined,
           (v: number | null | undefined) => v == null || v === 0,
+        );
+        assessmentInfo.allowAnonymous = propertyValueWithDefault(
+          assessmentInfo.allowAnonymous,
+          input.allow_anonymous ?? assessment.allow_anonymous,
+          false,
         );
         if (locals.question_sharing_enabled) {
           assessmentInfo.shareSourcePublicly = propertyValueWithDefault(

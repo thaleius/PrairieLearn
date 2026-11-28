@@ -16,6 +16,7 @@ export default asyncHandler(async (req, res, next) => {
   const client_fingerprint_id = await getClientFingerprintId(req, res);
 
   if (
+    client_fingerprint_id != null &&
     // Only update the client fingerprint if the assessment is open and the
     // access to the assessment is active (i.e., student has permission to
     // submit new answers)
@@ -35,6 +36,10 @@ export default asyncHandler(async (req, res, next) => {
 });
 
 export async function getClientFingerprintId(req: Request, res: Response) {
+  if (res.locals.is_anonymous_assessment || res.locals.authn_user?.is_anonymous) {
+    return null;
+  }
+
   const user_session_id = await sqldb.queryOptionalScalar(
     sql.select_user_session_id,
     { session_id: req.session.id },

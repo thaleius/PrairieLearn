@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+
 import { z } from 'zod';
 
 import { loadSqlEquiv, queryOptionalRow, queryRow, queryScalar } from '@prairielearn/postgres';
@@ -61,4 +63,21 @@ export async function generateUsers(count: number): Promise<User[]> {
 
 export async function generateUser(): Promise<User> {
   return (await generateUsers(1))[0];
+}
+
+export async function insertAnonymousUser({
+  institution_id,
+}: {
+  institution_id: string;
+}): Promise<User> {
+  const uuid = crypto.randomUUID();
+  return await queryRow(
+    sql.insert_anonymous_user,
+    {
+      uid: `anonymous+${uuid}@anonymous.prairielearn`,
+      name: 'Anonymous participant',
+      institution_id,
+    },
+    UserSchema,
+  );
 }

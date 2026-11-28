@@ -21,13 +21,21 @@ export function StudentAssessment({
   userCanAssignRoles?: boolean;
   customHonorCode: string;
 }) {
-  const { assessment_set, assessment, course, authz_result, user, __csrf_token } = resLocals;
+  const {
+    assessment_set,
+    assessment,
+    course,
+    authz_result,
+    user,
+    __csrf_token,
+    is_anonymous_assessment,
+  } = resLocals;
 
   return PageLayout({
     resLocals,
     pageTitle: `${assessment_set.abbreviation}${assessment.number}: ${assessment.title}`,
     navContext: {
-      type: 'student',
+      type: is_anonymous_assessment ? 'anonymous' : 'student',
       page: 'assessment',
     },
     headContent: html`
@@ -74,6 +82,15 @@ export function StudentAssessment({
               : ''
           }
           ${
+            is_anonymous_assessment
+              ? html`
+                  <div class="alert alert-info text-center mt-3 mb-0" role="status">
+                    Participation is anonymous. No login or personal information is recorded.
+                  </div>
+                `
+              : ''
+          }
+          ${
             assessment.team_work
               ? StudentGroupControls({ groupConfig, groupInfo, userCanAssignRoles, resLocals })
               : StartAssessmentForm({
@@ -82,6 +99,7 @@ export function StudentAssessment({
                   __csrf_token,
                   startAllowed: true,
                   customHonorCode,
+                  isAnonymous: Boolean(is_anonymous_assessment),
                 })
           }
         </div>
@@ -96,16 +114,18 @@ function StartAssessmentForm({
   __csrf_token,
   startAllowed,
   customHonorCode,
+  isAnonymous = false,
 }: {
   assessment: Assessment;
   user: User;
   __csrf_token: string;
   startAllowed: boolean;
   customHonorCode?: string;
+  isAnonymous?: boolean;
 }) {
   return html`
     ${
-      startAllowed && assessment.type === 'Exam' && assessment.require_honor_code
+      !isAnonymous && startAllowed && assessment.type === 'Exam' && assessment.require_honor_code
         ? HonorPledge({
             user,
             groupWork: !!assessment.team_work,
@@ -126,12 +146,13 @@ function StartAssessmentForm({
         type="submit"
         class="btn btn-primary"
         ${
-          (assessment.type === 'Exam' && assessment.require_honor_code) || !startAllowed
+          (!isAnonymous && assessment.type === 'Exam' && assessment.require_honor_code) ||
+          !startAllowed
             ? 'disabled'
             : ''
         }
       >
-        Start assessment
+        ${isAnonymous ? 'Start anonymous assessment' : 'Start assessment'}
       </button>
     </form>
   `;

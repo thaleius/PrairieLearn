@@ -196,7 +196,7 @@ async function validateAndProcessSubmission(req: Request, res: Response) {
 
 router.post(
   '/',
-  typedAsyncHandler<'instance-question', { client_fingerprint_id: string }>(async (req, res) => {
+  typedAsyncHandler<'instance-question', { client_fingerprint_id: string | null }>(async (req, res) => {
     if (!res.locals.authz_result.authorized_edit) {
       throw new HttpStatusError(403, 'Not authorized');
     }
@@ -263,6 +263,9 @@ router.post(
         `${res.locals.urlPrefix}/instance_question/${res.locals.instance_question.id}/?variant_id=${variant_id}`,
       );
     } else if (req.body.__action === 'report_issue') {
+      if (res.locals.is_anonymous_assessment) {
+        throw new HttpStatusError(403, 'Issue reporting is disabled for anonymous participation.');
+      }
       const variant_id = await reportIssueFromForm(req, res, true);
       res.redirect(
         `${res.locals.urlPrefix}/instance_question/${res.locals.instance_question.id}/?variant_id=${variant_id}`,
@@ -362,13 +365,15 @@ router.get(
     const renderState = await getAndRenderVariant(variant_id, null, res.locals);
 
     await logPageView('studentInstanceQuestion', req, res);
-    const questionCopyTargets = await getQuestionCopyTargets({
-      course: res.locals.course,
-      is_administrator: res.locals.is_administrator,
-      user: res.locals.user,
-      authn_user: res.locals.authn_user,
-      question: res.locals.question,
-    });
+    const questionCopyTargets = res.locals.is_anonymous_assessment
+      ? []
+      : await getQuestionCopyTargets({
+          course: res.locals.course,
+          is_administrator: res.locals.is_administrator,
+          user: res.locals.user,
+          authn_user: res.locals.authn_user,
+          question: res.locals.question,
+        });
 
     res.locals.instance_question_info.previous_variants = await selectVariantsByInstanceQuestion({
       assessment_instance_id: res.locals.assessment_instance.id,

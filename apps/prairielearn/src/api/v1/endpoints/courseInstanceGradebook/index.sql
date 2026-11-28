@@ -87,6 +87,8 @@ WITH
     FROM
       user_ids
       JOIN users AS u ON (u.id = user_ids.user_id)
+    WHERE
+      NOT u.is_anonymous
   ),
   scores AS (
     SELECT

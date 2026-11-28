@@ -95,7 +95,11 @@ export function InstructorAssessmentInstance({
 }) {
   const headingLabel = resLocals.instance_group
     ? html`${resLocals.instance_group.name} <i class="fas fa-users"></i>`
-    : html`${resLocals.instance_user.name} (${resLocals.instance_user.uid})`;
+    : html`${resLocals.instance_user.name} (${resLocals.instance_user.uid})${
+        resLocals.instance_user.is_anonymous
+          ? html` <span class="badge text-bg-secondary ms-2">Anonymous</span>`
+          : ''
+      }`;
 
   return PageLayout({
     resLocals,

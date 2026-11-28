@@ -127,6 +127,7 @@ const minimalStaffUser: z.input<typeof StaffUserSchema> = {
   email: 'a@b.com',
   id: '4',
   institution_id: '2',
+  is_anonymous: false,
   name: 'Test User',
   uid: 'u123@example.com',
   uin: '123456789',
@@ -144,6 +145,7 @@ const minimalStudentUser: z.input<typeof StudentUserSchema> = {
 // Minimal valid data for each new schema
 const minimalStaffAssessment: z.input<typeof StaffAssessmentSchema> = {
   advance_score_perc: null,
+  allow_anonymous: false,
   allow_issue_reporting: null,
   allow_personal_notes: false,
   assessment_module_id: null,
@@ -203,6 +205,7 @@ const minimalStaffAssessment: z.input<typeof StaffAssessmentSchema> = {
 
 const minimalStudentAssessment: z.input<typeof StudentAssessmentSchema> = {
   advance_score_perc: null,
+  allow_anonymous: false,
   allow_issue_reporting: null,
   allow_personal_notes: false,
   assessment_module_id: null,

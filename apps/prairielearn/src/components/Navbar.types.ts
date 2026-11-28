@@ -13,6 +13,7 @@ export const NavbarTypeSchema = z
     'administrator',
     'institution',
     'public',
+    'anonymous',
   ])
   .optional();
 

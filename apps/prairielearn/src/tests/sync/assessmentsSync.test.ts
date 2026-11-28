@@ -5330,4 +5330,37 @@ describe('Assessment syncing', () => {
       );
     });
   });
+
+  describe('allowAnonymous', () => {
+    it('syncs allowAnonymous when true', async () => {
+      const courseData = util.getCourseData();
+      const assessment = makeAssessment(courseData, 'Homework');
+      assessment.allowAnonymous = true;
+      courseData.courseInstances[util.COURSE_INSTANCE_ID].assessments['anonOk'] = assessment;
+
+      await util.writeAndSyncCourseData(courseData);
+      const syncedAssessment = await findSyncedAssessment('anonOk');
+      assert.isNull(syncedAssessment.sync_errors);
+      assert.isTrue(syncedAssessment.allow_anonymous);
+    });
+
+    it('records an error when allowAnonymous is combined with groups', async () => {
+      const courseData = util.getCourseData();
+      const assessment = makeAssessment(courseData, 'Homework');
+      assessment.allowAnonymous = true;
+      assessment.groups = {
+        minMembers: 1,
+        maxMembers: 2,
+      };
+      courseData.courseInstances[util.COURSE_INSTANCE_ID].assessments['anonGroupErr'] = assessment;
+
+      await util.writeAndSyncCourseData(courseData);
+      const syncedAssessment = await findSyncedAssessment('anonGroupErr');
+      assert.isNotNull(syncedAssessment.sync_errors);
+      assert.match(
+        syncedAssessment.sync_errors,
+        /"allowAnonymous" cannot be used with group assessments\./,
+      );
+    });
+  });
 });

@@ -84,6 +84,7 @@ export type StaffAssessment = z.infer<typeof StaffAssessmentSchema>;
 
 export const RawStudentAssessmentSchema = RawStaffAssessmentSchema.pick({
   advance_score_perc: true,
+  allow_anonymous: true,
   allow_issue_reporting: true,
   allow_personal_notes: true,
   assessment_module_id: true,
@@ -584,6 +585,7 @@ export const RawStaffUserSchema = RawUserSchema.pick({
   email: true,
   id: true,
   institution_id: true,
+  is_anonymous: true,
   name: true,
   uid: true,
   uin: true,

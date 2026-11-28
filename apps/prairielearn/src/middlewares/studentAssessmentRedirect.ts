@@ -6,9 +6,16 @@ import { IdSchema } from '@prairielearn/zod';
 const sql = loadSqlEquiv(import.meta.url);
 
 export default asyncHandler(async (req, res, next) => {
-  if (!res.locals.assessment.multiple_instance) {
-    // If the assessment is single-instance, check if the user already has an
-    // instance. If so, redirect to it.
+  if (res.locals.is_anonymous_assessment && res.locals.user.id === '0') {
+    // Placeholder user has not started an assessment instance yet.
+    next();
+    return;
+  }
+
+  if (!res.locals.assessment.multiple_instance || res.locals.is_anonymous_assessment) {
+    // If the assessment is single-instance (or anonymous, which allows one
+    // participation per session), check if the user already has an instance.
+    // If so, redirect to it.
     const assessment_instance_id = await queryOptionalScalar(
       sql.select_single_assessment_instance,
       {

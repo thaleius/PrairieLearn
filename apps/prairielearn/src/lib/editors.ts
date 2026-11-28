@@ -642,6 +642,7 @@ export class AssessmentCopyEditor extends Editor {
     )) as AssessmentJsonInput;
 
     delete infoJson.shareSourcePublicly;
+    delete infoJson.allowAnonymous;
     removeStudentSpecificAccessControlRulesForCopy(infoJson);
     for (const rule of infoJson.accessControl ?? []) {
       if (rule.integrations) {
@@ -1147,6 +1148,7 @@ async function updateInfoAssessmentFilesForTargetCourse(
 
     // We do not want to preserve certain settings when copying an assessment to another course
     delete infoJson.shareSourcePublicly;
+    delete infoJson.allowAnonymous;
     delete infoJson.allowAccess;
     infoJson.accessControl = [];
 

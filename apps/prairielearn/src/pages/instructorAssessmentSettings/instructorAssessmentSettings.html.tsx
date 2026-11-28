@@ -12,7 +12,7 @@ import { StickySaveBar, type StickySaveBarAlert, useModalState } from '@prairiel
 import { CalculatorPreviewButton } from '../../components/CalculatorPreviewButton.js';
 import { CalculatorTypeInput } from '../../components/CalculatorTypeInput.js';
 import { GitHubButton } from '../../components/GitHubButton.js';
-import { StudentLinkSharing } from '../../components/LinkSharing.js';
+import { PublicLinkSharing, StudentLinkSharing } from '../../components/LinkSharing.js';
 import { ShareSourcePubliclyCard } from '../../components/ShareSourcePubliclyCard.js';
 import { AssessmentShortNameDescription } from '../../components/ShortNameDescriptions.js';
 import type {
@@ -140,6 +140,7 @@ interface SettingsFormValues {
   tools?: Record<string, boolean>;
   calculatorType: CalculatorType;
   share_source_publicly?: boolean;
+  allow_anonymous: boolean;
 }
 
 interface InstructorAssessmentSettingsProps {
@@ -154,6 +155,7 @@ interface InstructorAssessmentSettingsProps {
   tids: string[];
   studentLink: string;
   publicLink: string;
+  anonymousLink: string;
   assessmentSets: StaffAssessmentSet[];
   assessmentModules: StaffAssessmentModule[];
   courseInstance: StaffCourseInstance;
@@ -176,6 +178,7 @@ export function InstructorAssessmentSettings({
   tids,
   studentLink,
   publicLink,
+  anonymousLink,
   assessmentSets,
   assessmentModules,
   courseInstance,
@@ -215,6 +218,7 @@ export function InstructorAssessmentSettings({
           tids={tids}
           studentLink={studentLink}
           publicLink={publicLink}
+          anonymousLink={anonymousLink}
           assessmentSets={assessmentSets}
           assessmentModules={assessmentModules}
           assessmentTools={assessmentTools}
@@ -667,6 +671,7 @@ function InstructorAssessmentSettingsInner({
   tids,
   studentLink,
   publicLink,
+  anonymousLink,
   assessmentSets,
   assessmentModules,
   assessmentTools,
@@ -728,6 +733,7 @@ function InstructorAssessmentSettingsInner({
     tools: Object.fromEntries(assessmentTools.map(({ name, enabled }) => [name, enabled])),
     calculatorType: assessmentTools.find((tool) => tool.name === 'calculator')?.type ?? 'advanced',
     share_source_publicly: assessment.share_source_publicly,
+    allow_anonymous: assessment.allow_anonymous,
   };
 
   const {
@@ -805,6 +811,7 @@ function InstructorAssessmentSettingsInner({
           setAssessment({
             ...assessment,
             share_source_publicly: data.share_source_publicly ?? assessment.share_source_publicly,
+            allow_anonymous: data.allow_anonymous ?? assessment.allow_anonymous,
           });
           reset(data);
           setUseCustomMaxPoints(data.max_points !== '');
@@ -1551,6 +1558,38 @@ function InstructorAssessmentSettingsInner({
                   value={watch('calculatorType')}
                   disabled={!canEdit}
                   onChange={(value) => setValue('calculatorType', value, { shouldDirty: true })}
+                />
+              )}
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="card-body">
+              <h2 className="h5 card-title mb-3">Anonymous participation</h2>
+              <Form.Check
+                type="checkbox"
+                id="allow_anonymous"
+                label="Allow anonymous participation without login"
+                className="mb-1"
+                disabled={!canEdit || assessment.team_work}
+                defaultChecked={defaultValues.allow_anonymous}
+                {...register('allow_anonymous')}
+              />
+              <small className="form-text text-muted d-block mb-2">
+                Anyone with the anonymous link can participate and submit without logging in.
+                Responses are recorded anonymously without names, emails, or IP tracking, and are
+                excluded from the gradebook.
+              </small>
+              {assessment.team_work && (
+                <Alert variant="warning" className="small mb-2">
+                  Anonymous participation is not supported for group assessments.
+                </Alert>
+              )}
+              {assessment.allow_anonymous && (
+                <PublicLinkSharing
+                  publicLink={anonymousLink}
+                  sharingMessage="Anonymous participation is enabled for this assessment."
+                  publicLinkMessage="Anyone with this link can participate and submit anonymously without logging in."
                 />
               )}
             </div>

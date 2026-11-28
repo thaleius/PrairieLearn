@@ -1,5 +1,6 @@
 columns
     advance_score_perc: double precision
+    allow_anonymous: boolean not null default false
     allow_issue_reporting: boolean default true
     allow_personal_notes: boolean not null default true
     assessment_module_id: bigint

@@ -14,7 +14,7 @@ export function AuthPassword({
     resLocals,
     pageTitle: 'Password',
     navContext: {
-      type: 'plain',
+      type: resLocals.is_anonymous_assessment ? 'anonymous' : 'plain',
       page: 'password',
     },
     content: html`

@@ -28,15 +28,25 @@ interface QuestionScorePanelContentProps {
     previous_variants?: SimpleVariantWithScore[] | null;
   };
   allowGradeLeftMs: number;
+  urlPrefix?: string;
 }
 
 export function QuestionScorePanel(
   props: QuestionScorePanelContentProps & {
     authz_result?: { authorized_edit: boolean | null };
     csrfToken: string;
+    allowIssueReporting?: boolean;
+    urlPrefix?: string;
   },
 ) {
-  const { instance_question_info, variant, assessment, authz_result, csrfToken } = props;
+  const {
+    instance_question_info,
+    variant,
+    assessment,
+    authz_result,
+    csrfToken,
+    allowIssueReporting = true,
+  } = props;
 
   return html`
     <div class="card mb-4" id="question-score-panel">
@@ -45,7 +55,7 @@ export function QuestionScorePanel(
       </div>
       ${QuestionScorePanelContent(props)}
       ${
-        variant != null && assessment.allow_issue_reporting
+        allowIssueReporting && variant != null && assessment.allow_issue_reporting
           ? html`
               <div class="card-footer">
                 ${
@@ -75,6 +85,7 @@ export function QuestionScorePanelContent({
   instance_question_info,
   variant,
   allowGradeLeftMs,
+  urlPrefix,
 }: QuestionScorePanelContentProps) {
   const hasAutoAndManualPoints =
     assessment_question.max_auto_points &&
@@ -135,6 +146,7 @@ export function QuestionScorePanelContent({
                             All variants:
                             ${QuestionVariantHistory({
                               courseInstanceId: assessment.course_instance_id,
+                              urlPrefix,
                               instanceQuestionId: instance_question.id,
                               previousVariants: instance_question_info.previous_variants,
                               currentVariantId: variant?.id,

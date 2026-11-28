@@ -9,6 +9,7 @@ const TEST_USER = {
   uid: 'test@illinois.edu',
   email: 'test@illinois.edu',
   institution_id: '1',
+  is_anonymous: false,
   uin: '123456789',
   id: '1',
 };
@@ -186,6 +187,7 @@ const STAFF_ASSESSMENT_SET = {
 
 const STAFF_ASSESSMENT = {
   advance_score_perc: null,
+  allow_anonymous: false,
   allow_issue_reporting: true,
   allow_personal_notes: true,
   assessment_module_id: null,

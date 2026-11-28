@@ -44,7 +44,7 @@ export const GradebookRowSchema = z.object({
   uid: UserSchema.shape.uid,
   uin: UserSchema.shape.uin,
   user_name: UserSchema.shape.name,
-  role: SprocUsersGetDisplayedRoleSchema,
+  role: SprocUsersGetDisplayedRoleSchema.exclude(['Anonymous']),
   enrollment: StaffEnrollmentSchema.nullable(),
   scores: z.record(
     AssessmentSchema.shape.id,

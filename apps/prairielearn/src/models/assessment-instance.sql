@@ -6,6 +6,20 @@ FROM
 WHERE
   id = $assessment_instance_id;
 
+-- BLOCK select_optional_assessment_instance_id_by_user
+SELECT
+  id
+FROM
+  assessment_instances
+WHERE
+  assessment_id = $assessment_id
+  AND user_id = $user_id
+ORDER BY
+  number ASC,
+  id ASC
+LIMIT
+  1;
+
 -- BLOCK select_assessment_has_instances
 SELECT
   EXISTS (

@@ -108,12 +108,18 @@ export function Navbar({
               `
             : ''
         }
-        <a class="navbar-brand" href="/" aria-label="Homepage">
-          <span class="navbar-brand-label">PrairieLearn</span>
-          <span class="navbar-brand-hover-label">
-            Go home <i class="fa fa-angle-right" aria-hidden="true"></i>
-          </span>
-        </a>
+        ${
+          navbarType === 'anonymous'
+            ? html`<span class="navbar-brand">PrairieLearn</span>`
+            : html`
+                <a class="navbar-brand" href="/" aria-label="Homepage">
+                  <span class="navbar-brand-label">PrairieLearn</span>
+                  <span class="navbar-brand-hover-label">
+                    Go home <i class="fa fa-angle-right" aria-hidden="true"></i>
+                  </span>
+                </a>
+              `
+        }
         <div class="d-flex d-md-none align-items-center gap-2">
           ${courseAgentPanel ? html`<div id="course-agent-mobile-launcher" class="d-flex"></div>` : ''}
           <button
@@ -140,7 +146,7 @@ export function Navbar({
 
           <div class="d-md-flex align-items-md-stretch">
             ${
-              config.devMode
+              config.devMode && navbarType !== 'anonymous'
                 ? html`
                     <a
                       id="navbar-load-from-disk"
@@ -152,36 +158,48 @@ export function Navbar({
                   `
                 : ''
             }
-            ${ReportCheatingControl({ resLocals: navbarResLocals, navPage })}
-            ${EndExamControl({ resLocals: navbarResLocals })}
             ${
-              showSupport
-                ? html`
-                    <button
-                      type="button"
-                      class="btn btn-outline-light btn-sm ms-md-2 me-md-2 mb-2 mb-md-0"
-                      style="--bs-btn-color: var(--bs-navbar-color); --bs-btn-border-color: var(--bs-navbar-color)"
-                      data-bs-toggle="modal tooltip"
-                      data-bs-target="#supportModal"
-                      data-bs-title="Get help with PrairieLearn"
-                    >
-                      Get help
-                    </button>
+              navbarType === 'anonymous'
+                ? ''
+                : html`
+                    ${ReportCheatingControl({ resLocals: navbarResLocals, navPage })}
+                    ${EndExamControl({ resLocals: navbarResLocals })}
+                    ${
+                      showSupport
+                        ? html`
+                            <button
+                              type="button"
+                              class="btn btn-outline-light btn-sm ms-md-2 me-md-2 mb-2 mb-md-0"
+                              style="--bs-btn-color: var(--bs-navbar-color); --bs-btn-border-color: var(--bs-navbar-color)"
+                              data-bs-toggle="modal tooltip"
+                              data-bs-target="#supportModal"
+                              data-bs-title="Get help with PrairieLearn"
+                            >
+                              Get help
+                            </button>
+                          `
+                        : ''
+                    }
+                    ${
+                      courseAgentPanel
+                        ? html`<div class="d-none d-md-flex flex-shrink-0 me-md-2">
+                            ${courseAgentPanel}
+                          </div>`
+                        : ''
+                    }
                   `
-                : ''
-            }
-            ${
-              courseAgentPanel
-                ? html`<div class="d-none d-md-flex flex-shrink-0 me-md-2">
-                    ${courseAgentPanel}
-                  </div>`
-                : ''
             }
           </div>
           ${
-            hideSessionControls
-              ? ''
-              : UserDropdownMenu({ resLocals: navbarResLocals, navPage, navbarType })
+            navbarType === 'anonymous'
+              ? html`
+                  <div class="navbar-text">
+                    <span class="badge text-bg-secondary">Anonymous</span>
+                  </div>
+                `
+              : hideSessionControls
+                ? ''
+                : UserDropdownMenu({ resLocals: navbarResLocals, navPage, navbarType })
           }
         </div>
       </div>
@@ -375,6 +393,8 @@ function NavbarByType({
 }) {
   if (navbarType === 'student') {
     return NavbarStudent({ resLocals, navPage });
+  } else if (navbarType === 'anonymous') {
+    return NavbarAnonymous({ resLocals, navPage });
   } else if (navbarType === 'public') {
     return NavbarPublic({ resLocals });
   } else {
@@ -983,6 +1003,34 @@ function NavbarStudent({ resLocals, navPage }: { resLocals: UntypedResLocals; na
 
     ${
       assessment_instance_label != null && assessment_instance != null
+        ? html`
+            <li class="nav-item ${navPage === 'assessment_instance' ? 'active' : ''}">
+              <a class="nav-link" href="${urlPrefix}/assessment_instance/${assessment_instance.id}">
+                ${assessment_instance_label}
+              </a>
+            </li>
+          `
+        : ''
+    }
+  `;
+}
+
+function NavbarAnonymous({ resLocals, navPage }: { resLocals: UntypedResLocals; navPage: NavPage }) {
+  const { course, course_instance, assessment_instance, assessment_instance_label, urlPrefix } =
+    resLocals;
+
+  return html`
+    ${
+      course && course_instance
+        ? html`
+            <li class="nav-item navbar-text me-4">
+              ${course.short_name ?? ''}, ${course_instance.short_name ?? ''}
+            </li>
+          `
+        : ''
+    }
+    ${
+      assessment_instance_label != null && assessment_instance != null && urlPrefix
         ? html`
             <li class="nav-item ${navPage === 'assessment_instance' ? 'active' : ''}">
               <a class="nav-link" href="${urlPrefix}/assessment_instance/${assessment_instance.id}">

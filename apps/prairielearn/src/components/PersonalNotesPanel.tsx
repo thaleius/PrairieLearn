@@ -8,6 +8,7 @@ import type { AssessmentInstance, File } from '../lib/db-types.js';
 export function PersonalNotesPanel({
   fileList,
   courseInstanceId,
+  urlPrefix,
   assessment_instance,
   authz_result,
   variantId,
@@ -18,6 +19,7 @@ export function PersonalNotesPanel({
 }: {
   fileList: File[];
   courseInstanceId: string;
+  urlPrefix?: string;
   assessment_instance: Pick<AssessmentInstance, 'id' | 'open'>;
   authz_result: Record<string, any>;
   variantId?: string;
@@ -27,6 +29,7 @@ export function PersonalNotesPanel({
   csrfToken: string;
   context: 'question' | 'assessment';
 }) {
+  const effectiveUrlPrefix = urlPrefix ?? `/pl/course_instance/${courseInstanceId}`;
   return html`
     <div class="card mb-4" id="attach-file-panel">
       <div class="card-header bg-secondary text-white d-flex align-items-center">
@@ -43,7 +46,7 @@ export function PersonalNotesPanel({
                     <li class="list-group-item d-flex align-items-center">
                       <a
                         class="text-break me-2"
-                        href="/pl/course_instance/${courseInstanceId}/assessment_instance/${assessment_instance.id}/file/${file.id}/${file.display_filename}"
+                        href="${effectiveUrlPrefix}/assessment_instance/${assessment_instance.id}/file/${file.id}/${file.display_filename}"
                         data-testid="attached-file"
                       >
                         ${file.display_filename}

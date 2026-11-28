@@ -22,12 +22,13 @@ export function StudentAssessmentAccess({
   showTimeLimitExpiredModal?: boolean;
   userCanDeleteAssessmentInstance?: boolean;
 }) {
-  const { assessment, assessment_set, assessment_instance, authz_result } = resLocals;
+  const { assessment, assessment_set, assessment_instance, authz_result, is_anonymous_assessment } =
+    resLocals;
   return PageLayout({
     resLocals,
     pageTitle: `${assessment_set.abbreviation}${assessment.number}: ${assessment.title}`,
     navContext: {
-      type: 'student',
+      type: is_anonymous_assessment ? 'anonymous' : 'student',
       page: 'assessment_instance',
     },
     preContent: html`
@@ -65,11 +66,16 @@ export function StudentAssessmentAccess({
                     ${AssessmentStatusDescription({
                       assessment_instance,
                       authz_result,
+                      isAnonymous: Boolean(is_anonymous_assessment),
                       extraClasses: 'col-md-6 col-sm-12 text-end',
                     })}
                   </div>
                 `
-              : AssessmentStatusDescription({ assessment_instance, authz_result })
+              : AssessmentStatusDescription({
+                  assessment_instance,
+                  authz_result,
+                  isAnonymous: Boolean(is_anonymous_assessment),
+                })
           }
         </div>
       </div>
@@ -80,17 +86,21 @@ export function StudentAssessmentAccess({
 function AssessmentStatusDescription({
   assessment_instance,
   authz_result,
+  isAnonymous = false,
   extraClasses = '',
 }: {
   assessment_instance?: AssessmentInstance;
   authz_result: any;
+  isAnonymous?: boolean;
   extraClasses?: string;
 }) {
   return html`
     <div class="${extraClasses}" data-testid="assessment-closed-message">
       ${
         assessment_instance?.open === false
-          ? html`Assessment is <strong>closed</strong> and is no longer available.`
+          ? isAnonymous
+            ? html`Your anonymous response has been submitted. Thank you for participating.`
+            : html`Assessment is <strong>closed</strong> and is no longer available.`
           : authz_result.next_active_time == null
             ? html`Assessment is no longer available.`
             : html`Assessment will become available on ${authz_result.next_active_time}.`

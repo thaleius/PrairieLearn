@@ -22,6 +22,7 @@ import type { Course, CourseInstance, PrintForm } from './db-types.js';
 
 interface ResLocals extends ResLocalsAuthnUser, ResLocalsConfig, ResLocalsDate {
   __csrf_token: string;
+  is_anonymous_assessment?: boolean;
 }
 
 interface ResLocalsForPageLookup {
