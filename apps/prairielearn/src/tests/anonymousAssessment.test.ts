@@ -92,7 +92,7 @@ describe('Anonymous assessment participation', { timeout: 60_000 }, function () 
 
     const html = await res.text();
     const $ = cheerio.load(html);
-    assert.include($('body').text(), 'Anonymous');
+    assert.notInclude($('body').text().toLowerCase(), 'anonymous');
     assert.lengthOf($('a[href$="/gradebook"]'), 0);
     assert.lengthOf($('a[href$="/assessments"]'), 0);
     assert.lengthOf($('button#start-assessment'), 1);
@@ -224,7 +224,7 @@ describe('Anonymous assessment participation', { timeout: 60_000 }, function () 
     );
     assert.equal(finishRes.status, 200);
     const $finished = cheerio.load(await finishRes.text());
-    assert.lengthOf($finished('[data-testid="anonymous-submitted-alert"]'), 1);
+    assert.lengthOf($finished('[data-testid="assessment-submitted-alert"]'), 1);
 
     const closedAi = await sqldb.queryRow(
       sql.select_assessment_instance_by_id,
@@ -363,7 +363,7 @@ describe('Anonymous assessment participation', { timeout: 60_000 }, function () 
     );
     assert.equal(finishRes.status, 200);
     const $finished = cheerio.load(await finishRes.text());
-    assert.lengthOf($finished('[data-testid="anonymous-submitted-alert"]'), 1);
+    assert.lengthOf($finished('[data-testid="assessment-submitted-alert"]'), 1);
   });
 
   it('excludes anonymous users from gradebook and labels them Anonymous in instances and CSV', async () => {

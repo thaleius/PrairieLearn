@@ -272,21 +272,16 @@ export function StudentAssessmentInstance({
 
         <div class="card-body">
           ${
-            isAnonymous
-              ? resLocals.assessment_instance.open && resLocals.authz_result.active
-                ? html`
-                    <div class="alert alert-info" role="status">
-                      You are participating anonymously. When you are done answering the questions,
-                      click <strong>${resLocals.assessment.type === 'Exam' ? 'Finish assessment' : 'Finish and submit'}</strong> below to submit your response.
-                    </div>
-                  `
-                : !resLocals.assessment_instance.open
-                  ? html`
-                      <div class="alert alert-success" role="status" data-testid="anonymous-submitted-alert">
-                        Your anonymous response has been submitted. Thank you for participating.
-                      </div>
-                    `
-                  : ''
+            isAnonymous && !resLocals.assessment_instance.open
+              ? html`
+                  <div
+                    class="alert alert-success"
+                    role="status"
+                    data-testid="assessment-submitted-alert"
+                  >
+                    Your response has been submitted. Thank you for participating.
+                  </div>
+                `
               : ''
           }
           ${RealTimeGradingInformationAlert({

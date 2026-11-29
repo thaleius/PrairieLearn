@@ -191,15 +191,9 @@ export function Navbar({
             }
           </div>
           ${
-            navbarType === 'anonymous'
-              ? html`
-                  <div class="navbar-text">
-                    <span class="badge text-bg-secondary">Anonymous</span>
-                  </div>
-                `
-              : hideSessionControls
-                ? ''
-                : UserDropdownMenu({ resLocals: navbarResLocals, navPage, navbarType })
+            navbarType === 'anonymous' || hideSessionControls
+              ? ''
+              : UserDropdownMenu({ resLocals: navbarResLocals, navPage, navbarType })
           }
         </div>
       </div>

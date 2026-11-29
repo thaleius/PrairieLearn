@@ -99,7 +99,7 @@ function AssessmentStatusDescription({
       ${
         assessment_instance?.open === false
           ? isAnonymous
-            ? html`Your anonymous response has been submitted. Thank you for participating.`
+            ? html`Your response has been submitted. Thank you for participating.`
             : html`Assessment is <strong>closed</strong> and is no longer available.`
           : authz_result.next_active_time == null
             ? html`Assessment is no longer available.`

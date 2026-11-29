@@ -82,15 +82,6 @@ export function StudentAssessment({
               : ''
           }
           ${
-            is_anonymous_assessment
-              ? html`
-                  <div class="alert alert-info text-center mt-3 mb-0" role="status">
-                    Participation is anonymous. No login or personal information is recorded.
-                  </div>
-                `
-              : ''
-          }
-          ${
             assessment.team_work
               ? StudentGroupControls({ groupConfig, groupInfo, userCanAssignRoles, resLocals })
               : StartAssessmentForm({
@@ -152,7 +143,7 @@ function StartAssessmentForm({
             : ''
         }
       >
-        ${isAnonymous ? 'Start anonymous assessment' : 'Start assessment'}
+        Start assessment
       </button>
     </form>
   `;
